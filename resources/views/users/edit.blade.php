@@ -4,22 +4,22 @@
 
 @section('content')
 
-    <a href="{{ route('users.index') }}"
-       class="back-link mb-4">
-
-        <i class="bi bi-arrow-left me-2"></i>
-        Back to users
-
-    </a>
-
     <div class="mb-4">
+
+        <a href="{{ route('users.index') }}"
+           class="back-link mb-3">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Users
+
+        </a>
 
         <h1 class="page-title">
             Edit User
         </h1>
 
         <p class="page-subtitle">
-            Manage the account of {{ $user->username }}.
+            Manage account information, roles and storage allocation.
         </p>
 
     </div>
@@ -33,7 +33,12 @@
                 <form method="POST"
                       action="{{ route('users.update', $user) }}">
 
-                    @include('users.partials.form')
+                    @csrf
+                    @method('PATCH')
+
+                    @include('users.partials.form', [
+                        'isEdit' => true,
+                    ])
 
                 </form>
 

@@ -22,6 +22,42 @@
 
     </div>
 
+    @if (request()->query('upload_error') === 'too_large')
+
+        <div class="alert alert-danger alert-dismissible fade show"
+            role="alert">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+            <strong>Upload failed!</strong>
+
+            The selected file is too large.
+            The maximum allowed file size is 100 MiB.
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"
+            ></button>
+
+        </div>
+
+    @endif
+
+    <div id="fileSizeAlert"
+        class="alert alert-danger d-none"
+        role="alert">
+
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+        <strong>Upload failed!</strong>
+
+        The selected file is too large.
+        The maximum allowed file size is 100 MiB.
+
+    </div>
+
     <div class="row">
 
         <div class="col-xl-8 col-lg-10">
@@ -199,36 +235,57 @@
     const removeFile = document.getElementById('removeFile');
     const uploadButton = document.getElementById('uploadButton');
 
+    const fileSizeAlert = document.getElementById('fileSizeAlert');
+
+    const maxUploadSize = 100 * 1024 * 1024;
+
     function updateSelectedFile() {
         const file = fileInput.files[0];
 
+        // No file selected
         if (!file) {
             selectedFile.classList.add('d-none');
+            fileSizeAlert.classList.add('d-none');
+
             uploadButton.disabled = true;
-            return;
+
+            return false;
         }
 
+        // Display selected file information
         selectedFileName.textContent = file.name;
 
         selectedFileSize.textContent =
             (file.size / 1048576).toFixed(2) + ' MiB';
 
         selectedFile.classList.remove('d-none');
-        uploadButton.disabled = false;
+
+        // Validate file size
+        const isTooLarge = file.size > maxUploadSize;
+
+        fileSizeAlert.classList.toggle('d-none', !isTooLarge);
+
+        uploadButton.disabled = isTooLarge;
+
+        return !isTooLarge;
     }
 
+    // File selected through browser
     fileInput.addEventListener('change', updateSelectedFile);
 
+    // Drag over upload area
     uploadZone.addEventListener('dragover', function (event) {
         event.preventDefault();
 
         uploadZone.classList.add('dragging');
     });
 
+    // Drag leaves upload area
     uploadZone.addEventListener('dragleave', function () {
         uploadZone.classList.remove('dragging');
     });
 
+    // File dropped into upload area
     uploadZone.addEventListener('drop', function (event) {
         event.preventDefault();
 
@@ -245,11 +302,22 @@
         }
     });
 
+    // Remove selected file
     removeFile.addEventListener('click', function () {
         fileInput.value = '';
 
         updateSelectedFile();
     });
+
+    // Final validation before submitting
+    fileInput.closest('form').addEventListener('submit', function (event) {
+        if (!updateSelectedFile()) {
+            event.preventDefault();
+        }
+    });
+
+    // Initialize the form
+    updateSelectedFile();
 </script>
 
 @endpush
