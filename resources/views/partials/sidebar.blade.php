@@ -9,7 +9,7 @@
         : 0;
 @endphp
 
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="appSidebar">
 
     <a href="{{ route('dashboard') }}" class="sidebar-brand">
         <i class="bi bi-cloud-fill"></i>

@@ -73,6 +73,14 @@ class FileController extends Controller
 
         $uploadedFile = $request->file('file');
 
+        $originalName = $uploadedFile->getClientOriginalName();
+
+        if (mb_strlen($originalName) > 255) {
+            throw ValidationException::withMessages([
+                'file' => 'The filename cannot exceed 255 characters.',
+            ]);
+        }
+
         $extension = strtolower(
             $uploadedFile->getClientOriginalExtension()
         );

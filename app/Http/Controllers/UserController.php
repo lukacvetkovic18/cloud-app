@@ -149,7 +149,7 @@ class UserController extends Controller
 
             if ($validated['storage_limit'] < $user->usedStorage()) {
                 throw ValidationException::withMessages([
-                    'storage_limit' => 'Storage limit cannot be lower than used storage.',
+                    'storage_limit_mib' => 'Storage limit cannot be lower than used storage.',
                 ]);
             }
 
@@ -169,6 +169,13 @@ class UserController extends Controller
                 }
 
                 $user->roles()->sync($roleIds);
+            }
+            
+            if (
+                array_key_exists('email', $validated)
+                && $user->email !== $validated['email']
+            ) {
+                $user->email_verified_at = null;
             }
 
             $user->update($validated);

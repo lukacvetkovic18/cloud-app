@@ -3,10 +3,12 @@
     <div class="d-flex align-items-center gap-3">
 
         <button
-            class="btn btn-light d-lg-none"
             type="button"
+            class="sidebar-toggle"
+            id="sidebarToggle"
             aria-label="Toggle navigation"
-            onclick="document.getElementById('sidebar').classList.toggle('show')"
+            aria-controls="appSidebar"
+            aria-expanded="false"
         >
             <i class="bi bi-list"></i>
         </button>
@@ -23,11 +25,12 @@
             class="account-button dropdown-toggle"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            aria-label="Account menu"
             type="button"
         >
 
             <div class="user-avatar">
-                {{ strtoupper(substr(auth()->user()->first_name, 0, 1)) }}
+                {{ mb_strtoupper(mb_substr(auth()->user()->first_name, 0, 1)) }}
             </div>
 
             <div class="account-details">
